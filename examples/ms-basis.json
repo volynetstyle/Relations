@@ -1,0 +1,29 @@
+{
+  "actions": ["keep","patch"],
+  "observed": ["1.5 Wk","2wk","-0.5 WKS"],
+  "probes": [
+    {"name":"1.5 Wk","cost":[6,1,0]},
+    {"name":"2wk","cost":[3,1,0]},
+    {"name":"-0.5 WKS","cost":[8,1,0]},
+    {"name":"0wk","cost":[3,1,0]},
+    {"name":"0WK","cost":[3,1,0]},
+    {"name":"1WK","cost":[3,1,0]},
+    {"name":".5wk","cost":[4,1,0]},
+    {"name":".5WK","cost":[4,1,0]}
+  ],
+  "worlds": [
+    {"name":"corrected","allowed":["keep"],"answers":[true,true,true,true,true,true,true,true]},
+    {"name":"leading-dot","allowed":["patch"],"answers":[true,true,true,true,true,true,false,false]},
+    {"name":"zero","allowed":["patch"],"answers":[true,true,true,false,false,true,true,true]},
+    {"name":"leading-dot+zero","allowed":["patch"],"answers":[true,true,true,false,false,true,false,false]},
+    {"name":"uppercase","allowed":["patch"],"answers":[true,true,true,true,false,false,true,false]},
+    {"name":"leading-dot+uppercase","allowed":["patch"],"answers":[true,true,true,true,false,false,false,false]},
+    {"name":"zero+uppercase","allowed":["patch"],"answers":[true,true,true,false,false,false,true,false]},
+    {"name":"leading-dot+zero+uppercase","allowed":["patch"],"answers":[true,true,true,false,false,false,false,false]},
+    {"name":"release","allowed":["patch"],"answers":[false,false,false,false,false,false,false,false]}
+  ],
+  "strategy": [
+    {"on":[true,true,true],"action":"keep"},
+    {"on":[false,false,false],"action":"patch"}
+  ]
+}

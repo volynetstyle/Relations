@@ -9,3 +9,4 @@ import Relations.Norms
 import Relations.Probe
 import Relations.Gate
 import Relations.Coverage
+import Relations.Synthesis

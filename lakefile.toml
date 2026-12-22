@@ -1,6 +1,6 @@
 name = "Relations"
 version = "0.1.0"
-defaultTargets = ["Relations", "relations", "gate"]
+defaultTargets = ["Relations", "relations", "gate", "synth"]
 
 [[lean_lib]]
 name = "Relations"
@@ -12,3 +12,7 @@ root = "Main"
 [[lean_exe]]
 name = "gate"
 root = "GateMain"
+
+[[lean_exe]]
+name = "synth"
+root = "SynthMain"

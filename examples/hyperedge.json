@@ -1,0 +1,15 @@
+{
+  "actions": ["A","B","C"],
+  "probes": [
+    {"name":"split-x","cost":[1,4,0]},
+    {"name":"split-y","cost":[3,1,0]},
+    {"name":"slow-x","cost":[2,5,0]}
+  ],
+  "observed":[],
+  "strategy":[{"on":[],"action":"A"}],
+  "worlds":[
+    {"name":"x","allowed":["A","B"],"answers":[true,false,true]},
+    {"name":"y","allowed":["B","C"],"answers":[false,true,false]},
+    {"name":"z","allowed":["A","C"],"answers":[false,false,false]}
+  ]
+}

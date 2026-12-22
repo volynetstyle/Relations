@@ -1,0 +1,13 @@
+{
+  "actions": ["keep","patch"],
+  "probes": [
+    {"name":"narrow","cost":[1,1,0]},
+    {"name":"broad","cost":[2,2,0]}
+  ],
+  "observed":[],
+  "worlds":[
+    {"name":"correct","allowed":["keep"],"answers":[true,true]},
+    {"name":"bug-a","allowed":["patch"],"answers":[false,false]},
+    {"name":"bug-b","allowed":["patch"],"answers":[true,false]}
+  ]
+}

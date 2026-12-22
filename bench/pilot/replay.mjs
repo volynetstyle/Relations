@@ -3,9 +3,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
-import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {runInNewContext} from 'node:vm'
+import {original, apply, load} from './programs.mjs'
 import {tasks} from './tasks.mjs'
 import {holdout} from './holdout.mjs'
 import {extra} from './record/probes.mjs'
@@ -109,37 +108,13 @@ for(const arm of Object.keys(edits)){
 console.table(score)
 if(process.argv.includes('--model-only')) process.exit(0)
 
-const base=process.env.PILOT_MODULES || resolve(dirname(process.execPath),'node_modules/npm/node_modules')
-function apply(src,delta){
-  if(!delta) return src
-  const lines=src.match(/[^\n]*\n|[^\n]+$/g)
-  let at=0,out=''
-  for(const op of delta){
-    if(typeof op==='string') out+=op
-    else {
-      if(op>0) out+=lines.slice(at,at+op).join('')
-      at+=Math.abs(op)
-    }
-  }
-  assert.equal(at,lines.length)
-  return out
-}
-// Only trusted local library releases and reviewed patches are executed.
-function load(src){
-  const module={exports:{}}
-  // The submitted probes supply host RegExp objects to balanced-match.
-  runInNewContext(src,{module,exports:module.exports,RegExp,process:{platform:process.platform}},{timeout:1500})
-  return module.exports
-}
 function test(f,probe){
   try{return probe(f)===true}catch{return false}
 }
 const readings=(t,f)=>[extra[t.id],t.a,t.b].map(p=>test(f,p))
 let direct=0,originalErrors=0,shortCircuit=0
 for(const [i,t] of tasks.entries()){
-  const dir=join(base,t.id)
-  assert.equal(JSON.parse(readFileSync(join(dir,'package.json'),'utf8')).version,t.version)
-  const src=readFileSync(join(dir,t.entry),'utf8').replaceAll('\r\n','\n')
+  const src=original(t)
   const orig=load(src)
   const bits=readings(t,orig)
   const decision=run(reviewed[i].plan,bits)
