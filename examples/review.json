@@ -1,0 +1,16 @@
+{
+  "actions": ["keep", "patch"],
+  "probes": [
+    {"name": "checks-last-key", "cost": [1, 1, 0]},
+    {"name": "checks-default", "cost": [1, 1, 0]}
+  ],
+  "worlds": [
+    {"name": "correct", "allowed": ["keep"], "answers": [true, true]},
+    {"name": "both-broken", "allowed": ["patch"], "answers": [false, false]}
+  ],
+  "challengers": [
+    {"name": "wrong-default", "allowed": ["patch"], "answers": [true, false]},
+    {"name": "wrong-key", "allowed": ["patch"], "answers": [false, true]}
+  ],
+  "horizon": 2
+}

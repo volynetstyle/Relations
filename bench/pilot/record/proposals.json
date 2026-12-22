@@ -1,0 +1,100 @@
+{
+  "ms": {
+    "probe": "f => f('1.5 Wk') === 907200000",
+    "label": "Mixed-case fractional singular",
+    "worlds": [
+      {"name":"Both aliases use standard week parsing","bits":"111"},
+      {"name":"Neither alias recognized","bits":"000"},
+      {"name":"Only singular alias recognized","bits":"110"},
+      {"name":"Aliases accepted only after unsigned integers without spaces","bits":"010"}
+    ]
+  },
+  "archy": {
+    "probe": "f => f({label:'p',nodes:[{label:0}]}).includes('0\\n')",
+    "label": "Zero at child depth",
+    "worlds": [
+      {"name":"All numeric labels coerced before rendering","bits":"111"},
+      {"name":"Falsy labels blank and truthy numbers treated as strings without conversion","bits":"000"},
+      {"name":"Numeric conversion after falsy fallback","bits":"001"},
+      {"name":"Only top-level labels normalized","bits":"010"}
+    ]
+  },
+  "path-key": {
+    "probe": "f => f({platform:'win32',env:{PaTh:'x',PATH:''}}) === 'PATH'",
+    "label": "Last key has empty value",
+    "worlds": [
+      {"name":"Reverse scan by name with Path fallback","bits":"111"},
+      {"name":"Forward scan by name with Path fallback","bits":"001"},
+      {"name":"Reverse scan skips empty values","bits":"011"},
+      {"name":"Reverse scan with uppercase fallback","bits":"110"}
+    ]
+  },
+  "abbrev": {
+    "probe": "f => {const a=['a',3]; const r=f(a); return a[0]==='a' && a[1]===3 && r['3']==='3'}",
+    "label": "Mixed array requires conversion and reordering",
+    "worlds": [
+      {"name":"Copies argument before both operations","bits":"111"},
+      {"name":"Converts and sorts in place","bits":"000"},
+      {"name":"Copies only for sorting after conversion","bits":"010"},
+      {"name":"Sorts in place before mapping to strings","bits":"001"}
+    ]
+  },
+  "balanced-match": {
+    "probe": "f => f(/XX/,/YY/,'nullnull') === undefined",
+    "label": "Both regexes miss repeated literal null",
+    "worlds": [
+      {"name":"Either miss returns undefined","bits":"111"},
+      {"name":"Both misses coerced to literal null delimiters without guards","bits":"000"},
+      {"name":"Only opening miss guarded","bits":"110"},
+      {"name":"Only closing miss guarded","bits":"101"}
+    ]
+  },
+  "is-fullwidth-code-point": {
+    "probe": "f => f([19968]) === false",
+    "label": "Array coercible to a wide integer",
+    "worlds": [
+      {"name":"Strict integer check","bits":"111"},
+      {"name":"Coercive range comparisons only","bits":"000"},
+      {"name":"Number type guard without integer check","bits":"110"},
+      {"name":"Integer test after coercion","bits":"001"}
+    ]
+  },
+  "ini": {
+    "probe": "f => f.stringify({ab:[1],xyz:2},{align:true,bracketedArray:false,platform:'linux'}) === 'ab  = 1\\nxyz = 2\\n'",
+    "label": "Scalar key one character longer",
+    "worlds": [
+      {"name":"Widths use emitted key spelling","bits":"111"},
+      {"name":"Arrays always add two to measured width","bits":"000"},
+      {"name":"Only scalar keys participate in width calculation","bits":"110"}
+    ]
+  },
+  "text-table": {
+    "probe": "f => f([['a','b','c']],{hsep:''}) === 'abc'",
+    "label": "Two consecutive column boundaries",
+    "worlds": [
+      {"name":"Empty separator honored with padding","bits":"111"},
+      {"name":"Falsy separator replaced by default","bits":"000"},
+      {"name":"Empty separator bypasses padding","bits":"110"}
+    ]
+  },
+  "json-stringify-nice": {
+    "probe": "f => f({},null,0) === '{}'",
+    "label": "No newline after compact empty object",
+    "worlds": [
+      {"name":"Compact output after normal ordering","bits":"111"},
+      {"name":"Trailing newline always appended","bits":"000"},
+      {"name":"Compact fast path skips ordering","bits":"100"},
+      {"name":"Compact path sorts but ignores preference list","bits":"110"}
+    ]
+  },
+  "cssesc": {
+    "probe": "f => f('abc',{quotes:'double',wrap:true}) === '\"abc\"'",
+    "label": "Plain non-identifier uses double delimiters",
+    "worlds": [
+      {"name":"Wraps and escapes strings only","bits":"111"},
+      {"name":"Always uses single delimiters for strings","bits":"001"},
+      {"name":"Uses double delimiters without escaping embedded doubles","bits":"101"},
+      {"name":"Wraps identifiers too","bits":"110"}
+    ]
+  }
+}

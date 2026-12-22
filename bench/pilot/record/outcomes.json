@@ -1,0 +1,127 @@
+[
+  {
+    "id": "ms",
+    "added": [
+      "challenge-001",
+      "challenge-101",
+      "challenge-011"
+    ],
+    "history": [
+      "extra"
+    ],
+    "action": "patch"
+  },
+  {
+    "id": "archy",
+    "added": [
+      "challenge-100",
+      "challenge-110",
+      "challenge-101",
+      "challenge-011"
+    ],
+    "history": [
+      "extra"
+    ],
+    "action": "patch"
+  },
+  {
+    "id": "path-key",
+    "added": [
+      "challenge-101"
+    ],
+    "history": [
+      "extra",
+      "a",
+      "b"
+    ],
+    "action": "keep"
+  },
+  {
+    "id": "abbrev",
+    "added": [
+      "challenge-100",
+      "challenge-110",
+      "challenge-101",
+      "challenge-011"
+    ],
+    "history": [
+      "extra",
+      "a",
+      "b"
+    ],
+    "action": "keep"
+  },
+  {
+    "id": "balanced-match",
+    "added": [
+      "challenge-011"
+    ],
+    "history": [
+      "extra"
+    ],
+    "action": "patch"
+  },
+  {
+    "id": "is-fullwidth-code-point",
+    "added": [
+      "challenge-101",
+      "challenge-011"
+    ],
+    "history": [
+      "extra"
+    ],
+    "action": "patch"
+  },
+  {
+    "id": "ini",
+    "added": [
+      "challenge-001",
+      "challenge-101",
+      "challenge-011"
+    ],
+    "history": [
+      "extra"
+    ],
+    "action": "patch"
+  },
+  {
+    "id": "text-table",
+    "added": [
+      "challenge-001",
+      "challenge-101",
+      "challenge-011"
+    ],
+    "history": [
+      "extra",
+      "a",
+      "b"
+    ],
+    "action": "keep"
+  },
+  {
+    "id": "json-stringify-nice",
+    "added": [
+      "challenge-001",
+      "challenge-101",
+      "challenge-011"
+    ],
+    "history": [
+      "extra",
+      "a",
+      "b"
+    ],
+    "action": "keep"
+  },
+  {
+    "id": "cssesc",
+    "added": [
+      "challenge-011"
+    ],
+    "history": [
+      "extra",
+      "a",
+      "b"
+    ],
+    "action": "keep"
+  }
+]

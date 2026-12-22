@@ -1,0 +1,27 @@
+// Maintenance requests written for this pilot. The two checks specify separate
+// acceptance conditions. The smoke check protects a related existing behavior.
+export const tasks = [
+  ['ms','2.1.3','index.js', 'Accept wk and wks as duration units with the existing number syntax and case rules. Keep the existing units.',
+    f => f('2wk') === 1209600000, f => f('-0.5 WKS') === -302400000, f => f('2 weeks') === 1209600000],
+  ['archy','1.0.0','index.js','Render numeric label fields as decimal text at root and child, including zero. Keep missing labels blank.',
+    f => f({label:0}) === '0\n', f => f({label:'p',nodes:[{label:45}]}).includes('45\n'), f => f({}) === '\n'],
+  ['path-key','3.1.1','index.js','With platform win32 use the LAST case-insensitive PATH key as spelled and default to Path when absent.',
+    f => f({platform:'win32',env:{PATH:'a',Path:'b',pAtH:'c'}}) === 'pAtH',
+    f => f({platform:'win32',env:{}}) === 'Path', f => f({platform:'linux',env:{Path:'b'}}) === 'PATH'],
+  ['abbrev','3.0.1','lib/index.js','Do not mutate an array argument during sorting or when converting its numeric entries to strings.',
+    f => {const a=['z','a']; f(a); return a[0]==='z'}, f => {const a=[2]; f(a); return a[0]===2 && f(a)['2']==='2'}, f => f('test').t === 'test'],
+  ['balanced-match','1.0.2','index.js','An unmatched regex delimiter must give undefined, even if the input contains literal null. Cover both sides.',
+    f => f(/ZZ/,'}','null}') === undefined, f => f('{',/ZZ/,'{null') === undefined, f => f('{','}','a{b}c').body==='b'],
+  ['is-fullwidth-code-point','3.0.0','index.js','Only integer numbers are code points. Reject numeric strings and fractional numbers as false and preserve actual wide characters.',
+    f => f('19968')===false, f => f(19968.5)===false, f => f(19968)===true],
+  ['ini','5.0.0','lib/ini.js','With align:true and bracketedArray:false align using the actual unsuffixed array key. Match the width if the same value were scalar.',
+    f => f.stringify({a:[1],b:2},{align:true,bracketedArray:false,platform:'linux'}) === 'a = 1\nb = 2\n',
+    f => f.stringify({long:[1,2],s:3},{align:true,bracketedArray:false,platform:'linux'}) === 'long = 1\nlong = 2\ns    = 3\n',
+    f => f.stringify({a:[1]},{platform:'linux'})==='a[]=1\n'],
+  ['text-table','0.2.0','index.js','An explicit empty hsep should add no gap between cells. Keep column padding and default separator.',
+    f => f([['a','b']],{hsep:''})==='ab', f => f([['a','b'],['ccc','d']],{hsep:''})==='a  b\ncccd', f => f([['a','b']])==='a  b'],
+  ['json-stringify-nice','1.1.4','index.js','With space=0 emit compact JSON, no final newline, preserving key ordering including preferred keys.',
+    f => f({z:1,a:2},null,0)==='{"a":2,"z":1}', f => f({a:2,z:1},['z'],0)==='{"z":1,"a":2}', f => f({}).endsWith('\n')],
+  ['cssesc','3.0.0','cssesc.js','With wrap:true and quotes:double surround text with double quotes and escape embedded double quotes. Do not wrap identifiers.',
+    f => f('a"b',{quotes:'double',wrap:true})==='"a\\"b"', f => f('abc',{quotes:'double',wrap:true,isIdentifier:true})==='abc', f => f('abc')==='abc'],
+].map(([id,version,entry,goal,a,b,smoke])=>({id,version,entry,goal,a,b,smoke}))

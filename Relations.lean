@@ -8,3 +8,4 @@ import Relations.Policy
 import Relations.Norms
 import Relations.Probe
 import Relations.Gate
+import Relations.Coverage

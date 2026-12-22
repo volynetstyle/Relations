@@ -1,4 +1,4 @@
-import Relations.Gate
+import Relations.Coverage
 import Lean.Data.Json
 import Lean.Elab.Deriving.FromToJson
 
@@ -15,7 +15,7 @@ structure Row where
   name : String
   allowed : List String
   answers : Array (Option Bool)
-  deriving FromJson
+  deriving FromJson, DecidableEq
 
 structure Request where
   actions : List String
@@ -38,6 +38,7 @@ def Request.check (r : Request) : Except String Unit := do
 structure Cursor where
   row : Row
   seen : List Nat := []
+  deriving DecidableEq
 
 /-- A null answer forbids a probe. Each deterministic table column is queried
     at most once per path. Its previous result is already known on that path. -/
@@ -72,15 +73,47 @@ def solve (r : Request) : Except String Json := do
     else if (g.common B).isEmpty then "observe" else "commit"
   return Json.mkObj [("status", toJson status), ("frontier", toJson choices)]
 
-def process (input : String) : Except String Json := do
+def reviewRequest (j : Json) : Except String Json := do
+  let r : Request ← fromJson? j
+  let challengers ← j.getObjValAs? (List Row) "challengers"
+  r.check
+  { r with worlds := r.worlds ++ challengers : Request }.check
+  let B : List Cursor := r.worlds.map fun row => { row }
+  let C : List Cursor := challengers.map fun row => { row }
+  let g := r.gate
+  let audit := g.review B C r.horizon
+  let mut current := B
+  let mut rejected := #[]
+  for (s,p) in audit.rejected do
+    rejected := rejected.push (Json.mkObj [
+      ("witness", toJson s.row.name), ("rejected", r.render current p)])
+    current := current ++ [s]
+  let report := [("counterexamples", toJson rejected), ("checked", toJson (B.length + C.length))]
+  match audit.plan with
+  | none => return Json.mkObj (("status", toJson "blocked") :: report)
+  | some p =>
+    let status := match p with | .commit _ => "commit" | .probe .. => "observe" | .blocked => "blocked"
+    let c := g.cost (B ++ C) p
+    return Json.mkObj ([("status", toJson status), ("budget", toJson [c.a,c.b,c.future]),
+      ("plan", r.render (B ++ C) p)] ++ report)
+
+def process (input : String) (review : Bool) : Except String Json := do
   let j ← Json.parse input
+  let run := fun (row : Json) => do
+    if review then return ← reviewRequest row
+    if (row.getObjVal? "challengers").isOk then
+      throw "Use gate --review to include challengers"
+    fromJson? row >>= solve
   match j with
-  | .arr rows => return .arr (← rows.mapM fun row => fromJson? row >>= solve)
-  | _ => fromJson? j >>= solve
+  | .arr rows => return .arr (← rows.mapM run)
+  | _ => run j
 
 end Protocol
 
-def main : IO UInt32 := do
-  match Protocol.process (← (← IO.getStdin).readToEnd) with
+def main (args : List String) : IO UInt32 := do
+  if args != [] && args != ["--review"] then
+    IO.eprintln "Usage: gate [--review]"
+    return 1
+  match Protocol.process (← (← IO.getStdin).readToEnd) (args == ["--review"]) with
   | .ok j => IO.println j.compress; return 0
   | .error msg => IO.eprintln msg; return 1
