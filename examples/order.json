@@ -1,0 +1,15 @@
+{
+  "actions": ["unit", "order", "keep"],
+  "probes": [
+    {"name": "inspect", "cost": [80, 2, 0]},
+    {"name": "test", "cost": [20, 18, 0]},
+    {"name": "ask", "cost": [12, 100, 1]}
+  ],
+  "worlds": [
+    {"name": "missingUnit", "allowed": ["unit"], "answers": [false, false, true]},
+    {"name": "missingOrder", "allowed": ["order"], "answers": [false, false, false]},
+    {"name": "alreadyUnit", "allowed": ["keep"], "answers": [true, true, true]},
+    {"name": "alreadyOrder", "allowed": ["keep"], "answers": [true, true, false]}
+  ],
+  "horizon": 2
+}

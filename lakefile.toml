@@ -1,0 +1,14 @@
+name = "Relations"
+version = "0.1.0"
+defaultTargets = ["Relations", "relations", "gate"]
+
+[[lean_lib]]
+name = "Relations"
+
+[[lean_exe]]
+name = "relations"
+root = "Main"
+
+[[lean_exe]]
+name = "gate"
+root = "GateMain"
