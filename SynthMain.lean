@@ -128,13 +128,22 @@ def solve (r : Request) : Except String Json := do
 
 def process (input : String) : Except String Json := do
   let j ← Json.parse input
+  let run := fun (row : Json) => do
+    if (row.getObjVal? "challengers").isOk then
+      throw "Use gate --review to include challengers"
+    if (row.getObjVal? "horizon").isOk then
+      throw "Use gate for a bounded horizon"
+    fromJson? row >>= solve
   match j with
-  | .arr rows => return .arr (← rows.mapM fun row => fromJson? row >>= solve)
-  | _ => fromJson? j >>= solve
+  | .arr rows => return .arr (← rows.mapM run)
+  | _ => run j
 
 end Synth
 
-def main : IO UInt32 := do
+def main (args : List String) : IO UInt32 := do
+  if !args.isEmpty then
+    IO.eprintln "Usage: synth < request.json"
+    return 1
   match Synth.process (← (← IO.getStdin).readToEnd) with
   | .ok j => IO.println j.compress; return 0
   | .error msg => IO.eprintln msg; return 1

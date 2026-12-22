@@ -100,6 +100,8 @@ def reviewRequest (j : Json) : Except String Json := do
 def process (input : String) (review : Bool) : Except String Json := do
   let j ← Json.parse input
   let run := fun (row : Json) => do
+    if (row.getObjVal? "observed").isOk || (row.getObjVal? "strategy").isOk then
+      throw "Use synth for observed probes and strategy checks"
     if review then return ← reviewRequest row
     if (row.getObjVal? "challengers").isOk then
       throw "Use gate --review to include challengers"

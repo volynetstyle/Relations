@@ -68,7 +68,9 @@ for(const [i,r] of reviewed.entries()){
     if(!w.allowed.includes(run(initial[i].frontier[0].plan,w.answers).action)) initialHoles++
   }
 }
-console.log({witnesses,wrong,initialHoles,checkedPatterns:8*tasks.length})
+const coverage = {witnesses,wrong,initialHoles,checkedPatterns:8*tasks.length}
+assert.deepEqual(coverage, {witnesses:25,wrong:25,initialHoles:22,checkedPatterns:80})
+console.log(coverage)
 // Contradictory, indistinguishable testimony, missing capability, duplicate name.
 const basic={actions:['keep','patch'],probes:[{name:'a',cost:[1,1,0]}],
   worlds:[{name:'declared',answers:[true],allowed:['keep']}],horizon:1}
@@ -146,5 +148,6 @@ for(const [i,t] of tasks.entries()){
     }
   }
 }
+assert.deepEqual([direct,originalErrors,shortCircuit], [5,0,15])
 console.log({patchesPerArm:direct,initialErrorsOnRealInputs:originalErrors,publicShortCircuitChecks:shortCircuit})
 console.log('All three arms passed 30 public, 10 agent-designed and 30 additional checks each. Both mutation controls reproduced.')

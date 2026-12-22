@@ -10,16 +10,16 @@ def showSet (xs : List Loss) : String :=
   if xs.isEmpty then "—" else String.intercalate " " (xs.map showLoss)
 
 def scenarios : List (String × State) := [
-  ("1. Первая встреча", first), ("1. Через месяц", reunion),
-  ("2. Изменились чувства", changed),
-  ("3. Поездка", travel), ("3. Ввели в заблуждение", misled),
-  ("3. Предупредили заранее", warned), ("3. Возмещение", insured),
-  ("4. Самопринуждение", sacrifice), ("4. Свободная уступка", freeGift),
-  ("5. Ответная уступка", exchange giver), ("5. Самопринуждение B", exchange forced),
-  ("6. Наказание", punishment), ("6. Недоверие", distrust), ("6. Страх", afraid),
-  ("6. Страх и месть", mixed), ("7. Последний шанс", once), ("7. Слишком поздно", tooLate),
-  ("8. Переезд", highStakes 1000), ("Отзыв согласия", withdrawn),
-  ("Сверхурочные", overtime), ("Заём", loan), ("Дежурство", care)]
+  ("1. Перша зустріч", first), ("1. Через місяць", reunion),
+  ("2. Змінилися почуття", changed),
+  ("3. Поїздка", travel), ("3. Ввели в оману", misled),
+  ("3. Попередили завчасно", warned), ("3. Відшкодування", insured),
+  ("4. Самопримус", sacrifice), ("4. Вільна поступка", freeGift),
+  ("5. Взаємна поступка", exchange giver), ("5. Самопримус B", exchange forced),
+  ("6. Покарання", punishment), ("6. Недовіра", distrust), ("6. Страх", afraid),
+  ("6. Страх і помста", mixed), ("7. Останній шанс", once), ("7. Запізно", tooLate),
+  ("8. Переїзд", highStakes 1000), ("Відкликання згоди", withdrawn),
+  ("Понаднормова робота", overtime), ("Позика", loan), ("Чергування", care)]
 
 def report (label : String) (s : State) : IO Unit := do
   let v := s.answers .full
@@ -29,7 +29,7 @@ def report (label : String) (s : State) : IO Unit := do
   let test := mark (s.answers .blind).b ++ mark (s.answers .causal).b ++ mark v.b
   IO.println s!"{label} | {votes} | {mark (s.allowed v)} | {mark done} | {test} | {showLoss (s.loss v)} | {showSet s.frontier} | {showSet (s.improvements v)}"
   if x.induced || x.covered then
-    IO.println s!"   Ожидание B, ущерб {x.harm done}, основание от A {mark x.induced}, заблуждение по вине A {mark x.fault}, возмещение {x.reimbursement done}"
+    IO.println s!"   Очікування B, шкода {x.harm done}, підстава від A {mark x.induced}, обман з боку A {mark x.fault}, відшкодування {x.reimbursement done}"
 
 def actionName : Hidden.Action → String
   | .serve => "послуга"
@@ -55,12 +55,18 @@ def research : IO Unit := do
     let good := menu.filter fun a => front.contains (Hidden.loss a)
     IO.println s!"готовність {mark s.willing}  покриття {mark s.covered}  {trace}  {good.map actionName}"
 
-def main (args : List String) : IO Unit := do
-  if args == ["--research"] then return ← research
-  IO.println "Потери (A,B,возможность). + да, - нет. Тест B без памяти / без мести / полный."
-  IO.println "Ситуация | AB | допустимо | состоялось | тест B | потери | фронт | возможная экономия"
+def main (args : List String) : IO UInt32 := do
+  if args == ["--research"] then
+    research
+    return 0
+  if !args.isEmpty then
+    IO.eprintln "Usage: relations [--research]"
+    return 1
+  IO.println "Втрати (A,B,можливість). + так, - ні. Тест B без пам'яті / без помсти / повний."
+  IO.println "Ситуація | AB | допустимо | відбулося | тест B | втрати | фронт | можлива економія"
   for (label, s) in scenarios do report label s
-  IO.println s!"Два раунда уступок, сумма потерь {showLoss (total giver)}, добровольны {mark (voluntary giver)}"
-  IO.println s!"Два раунда самопринуждения, сумма потерь {showLoss (total forced)}, добровольны {mark (voluntary forced)}"
-  IO.println s!"Дежурства, фронт за два дня {showSet (care.horizon shifts 2)}"
-  IO.println s!"Тест памяти, комбинаций {memoryGrid.length}, смен ответа с да на нет {switches.length}, месть определила ответ в {decisive.length} случаях."
+  IO.println s!"Два раунди поступок, сума втрат {showLoss (total giver)}, добровільні {mark (voluntary giver)}"
+  IO.println s!"Два раунди самопримусу, сума втрат {showLoss (total forced)}, добровільні {mark (voluntary forced)}"
+  IO.println s!"Чергування, фронт за два дні {showSet (care.horizon shifts 2)}"
+  IO.println s!"Тест пам'яті охоплює {memoryGrid.length} комбінацій. У {switches.length} відповідь змінилася з так на ні, у {decisive.length} з них вирішальною була помста."
+  return 0

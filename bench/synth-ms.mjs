@@ -89,10 +89,15 @@ assert.equal(report.strategyViolations.length,7)
 const witness = byName(conflict.witnesses[0].probe)
 // Check minimality against the full grammar before column compression.
 const separates = q => q.column[0] !== q.column[1]
+assert.equal(programs.length,9)
+assert.equal(inputs.length,140)
+assert.equal(new Set(inputs.map(q => q.name)).size,140)
 assert(separates(witness))
 assert(separates(byName('.25wks')))
 assert.equal(witness.name.length, Math.min(...inputs.filter(separates).map(q => q.name.length)))
 assert.equal(witness.name, '.5wk')
+const shortest = inputs.filter(q => separates(q) && q.name.length === witness.name.length).map(q => q.name)
+assert.deepEqual(shortest,['.5wk','.5Wk','.5WK'])
 // Independent uncompressed oracle. At least two probes are necessary. Three
 // cost at least nine bytes, so a seven-byte pair dominates every larger set.
 function sufficient(suite) {
@@ -101,35 +106,42 @@ function sufficient(suite) {
     suite.some(q => q.column[i] !== q.column[j])))
 }
 const current = observed.map(byName)
-const fresh = inputs.filter(q => !observed.includes(q.name))
-assert(fresh.every(q => q.name.length >= 3 && !sufficient([...current,q])))
-const pairs = []
-for (const [i,a] of fresh.entries()) {
-  for (const b of fresh.slice(i+1)) {
-    if (sufficient([...current,a,b])) pairs.push([a,b])
-  }
-}
 const bytes = ([a,b]) => a.name.length + b.name.length
-const min = Math.min(...pairs.map(bytes))
-assert.equal(min,7)
-const cheapest = pairs.filter(p => bytes(p) === min)
 const canonical = pair => pair.map(key).sort().join('/')
-assert.deepEqual([...new Set(cheapest.map(canonical))].sort(),
-  report.extensions.map(x => canonical(x.probes.map(byName))).sort())
-assert(report.extensions.every(x => x.cost.join() === '7,2,0'))
-for (const {policy,probes:added} of report.extensions) {
-  for (const [i,s] of request.worlds.entries()) {
-    const signature = [...observed, ...added].map(q => byName(q).column[i])
-    const cell = policy.find(c => c.on.join() === signature.join())
-    assert(cell.support.includes(s.name) && s.allowed.includes(cell.action))
+function checkFrontier(base,frontier) {
+  const pool = inputs.filter(q => !base.includes(q))
+  assert(pool.every(q => q.name.length >= 3 && !sufficient([...base,q])))
+  const pairs = []
+  for (const [i,a] of pool.entries()) {
+    for (const b of pool.slice(i+1)) {
+      if (sufficient([...base,a,b])) pairs.push([a,b])
+    }
   }
+  const min = Math.min(...pairs.map(bytes))
+  assert.equal(min,7)
+  const cheapest = pairs.filter(p => bytes(p) === min)
+  assert.equal(cheapest.length,5)
+  assert.deepEqual([...new Set(cheapest.map(canonical))].sort(),
+    frontier.map(x => canonical(x.probes.map(byName))).sort())
+  for (const {policy,probes:added,cost} of frontier) {
+    assert.deepEqual(cost,[7,2,0])
+    assert(cheapest.some(pair => pair.every(q => added.includes(q.name))))
+    for (const [i,s] of request.worlds.entries()) {
+      const signature = [...base, ...added.map(byName)].map(q => q.column[i])
+      const cell = policy.find(c => c.on.join() === signature.join())
+      assert(cell.support.includes(s.name) && s.allowed.includes(cell.action))
+    }
+  }
+  return cheapest.map(pair => pair.map(q => q.name))
 }
+const cheapest = checkFrontier([],report.bases)
+assert.deepEqual(checkFrontier(current,report.extensions),cheapest)
 console.log('Programs:', programs.length, 'inputs:', inputs.length, 'new distinct columns:', reps.size)
 console.log('Violations of old policy:',report.strategyViolations.length)
 console.log('First conflict:', conflict.worlds.map(w=>w.name).join(' vs '), 'at',conflict.worlds[0].on)
-console.log('Shortest witnesses:',inputs.filter(q=>separates(q) && q.name.length===witness.name.length).map(q=>q.name))
+console.log('Shortest witnesses:',shortest)
 for (const q of [byName('.25wks'),witness])
   console.log(q.name,'=>',programs[0].run(q.name),'vs',programs[1].run(q.name))
 console.log('Pareto-minimal extensions (one spelling per column):')
 for(const x of report.extensions) console.log(x.probes,x.cost)
-console.log('All shortest concrete pairs:',cheapest.map(([a,b]) => [a.name,b.name]))
+console.log('All shortest concrete pairs (bases and extensions):',cheapest)

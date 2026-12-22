@@ -35,16 +35,23 @@ function check(req, result) {
   const complete = qs => partition(qs).every(rows => common(rows).length > 0)
   const status = complete(observed) ? 'complete' : complete(names) ? 'refine' : 'blocked'
   assert.equal(result.status,status)
+  assert.deepEqual(result.observed,observed)
   if (req.strategy) {
-    const invalid = worlds.filter(w => !req.strategy.some(r =>
-      r.on.join() === signature(w,observed).join() && w.allowed.includes(r.action)))
-    assert.deepEqual(result.strategyViolations.map(v => v.world),invalid.map(w => w.name))
+    const invalid = worlds.flatMap(w => {
+      const on = signature(w,observed)
+      const action = req.strategy.find(r => r.on.join() === on.join())?.action ?? null
+      return w.allowed.includes(action) ? [] : [{world:w.name,on,action,allowed:w.allowed}]
+    })
+    assert.deepEqual(result.strategyViolations,invalid)
   } else assert.equal(result.strategyViolations,null)
 
   // Check membership and minimality directly by deleting each vertex.
   const obstruction = (edge,qs) => {
     if (complete(qs)) return assert.equal(edge,null)
     const rows = edge.worlds.map(w => worlds.find(s => w.name===s.name))
+    assert.deepEqual(edge.worlds,rows.map(w => ({
+      name:w.name,allowed:w.allowed,on:signature(w,qs)
+    })))
     assert.ok(rows.length && uniform(rows,qs) && common(rows).length===0)
     for (const r of rows) assert(common(rows.filter(x => x!==r)).length)
     if (worlds.some(w => !w.allowed.length)) assert.equal(rows.length,1)
@@ -52,7 +59,9 @@ function check(req, result) {
       assert.equal(rows.length,2)
     const possible = names.filter(q => !qs.includes(q) && !uniform(rows,[q]))
     const best = possible.filter(q => !possible.some(t => dominates(cost([t]),cost([q]))))
-    assert.deepEqual(edge.witnesses.map(w => w.probe),best)
+    assert.deepEqual(edge.witnesses,best.map(probe => ({
+      probe,cost:cost([probe]),answers:rows.map(w => signature(w,[probe])[0])
+    })))
   }
   obstruction(result.counterexample,observed)
   obstruction(result.unresolved,[...observed,...names.filter(q => !observed.includes(q))])
@@ -91,7 +100,7 @@ function check(req, result) {
         const cell = p.policy.find(c => c.on.join() === bits.join())
         assert.deepEqual(cell.support,group.map(w => w.name))
         assert.deepEqual(cell.allowed,common(group))
-        assert(cell.allowed.includes(cell.action))
+        assert.equal(cell.action,common(group)[0])
       }
     }
   }
@@ -107,6 +116,11 @@ const fixed = [
   {...trap,worlds:[{...trap.worlds[0],allowed:[]}]},
   {...trap,probes:trap.probes.map(q => ({...q,cost:[0,0,0]}))},
   example('ms-basis'),
+  {...triple,observed:['split-y','split-x'],strategy:[
+    {on:[false,true],action:'A'}, {on:[true,false],action:'B'}, {on:[false,false],action:'C'}
+  ]},
+  {...triple,probes:triple.probes.map(q => ({...q,cost:[0,0,0]}))},
+  {...trap,observed:['narrow']},
 ]
 const pinned = solve(fixed)
 fixed.forEach((r,i) => check(r,pinned[i]))
@@ -115,6 +129,15 @@ assert.deepEqual(pinned[1].extensions.map(p => p.cost),[[2,2,0]])
 assert.equal(pinned[2].status,'complete')
 assert(pinned[2].strategyViolations.length)
 assert.equal(pinned[3].unresolved.worlds.length,3)
+assert.equal(pinned[4].unresolved.worlds.length,1)
+assert.deepEqual(pinned[5].bases.map(x => x.probes),[['broad']])
+assert.equal(pinned[6].bases.length,3)
+assert.equal(pinned[6].strategyViolations.length,7)
+assert.equal(pinned[7].status,'complete')
+assert.deepEqual(pinned[7].strategyViolations,[])
+assert.deepEqual(pinned[7].extensions.map(x => x.probes),[[]])
+assert.equal(pinned[8].bases.length,3)
+assert.deepEqual(pinned[9].extensions.map(x => x.probes),[['broad']])
 for (const invalid of [
   {...trap,observed:['missing']},
   {...trap,worlds:[]},
@@ -142,4 +165,4 @@ const randomCases = Array.from({length:250},()=>{
 })
 const got = solve(randomCases)
 randomCases.forEach((r,i)=>check(r,got[i]))
-console.log('OK: 7 regression cases, 6 invalid inputs, 250 seeded cross-checks against all subsets')
+console.log(`OK: ${fixed.length} regression cases, 6 invalid inputs, ${randomCases.length} seeded cross-checks against all subsets`)
